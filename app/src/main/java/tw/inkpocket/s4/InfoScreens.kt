@@ -176,22 +176,16 @@ fun MainActivity.news(): (() -> Unit)? {
     val slot = column()
     body.fill(slot)
     val bindings = List(count) { i ->
-        val title = label("", 16, true, if (large) 1 else 2)
-        val subtitle = label("", 13).apply { setTextColor(MID) }
-        val line = column().apply {
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            add(title)
-            add(subtitle)
-            action("") { rows.getOrNull(page * count + i)?.let { showStory(it, saved = favorites) } }
+        val line = label("", 16, true, if (large) 1 else 2).action("") {
+            rows.getOrNull(page * count + i)?.let { showStory(it, saved = favorites) }
         }
         slot.rule()
         slot.fill(line)
         fun bind(e: Entry?) {
             line.visibility = if (e == null) View.INVISIBLE else View.VISIBLE
             if (e == null) return
-            title.text = (if (e.starred) "★ " else "") + (if (e.readAt == 0L) "● " else "") + e.title
-            line.contentDescription = title.text
-            subtitle.text = data.feeds.find { it.id == e.feedId }?.label().orEmpty() + "  " + timestamp(e.publishedAt).take(5) + if (e.contentType == "來源內文") " 全文" else ""
+            line.text = (if (e.starred) "★ " else "") + (if (e.readAt == 0L) "● " else "") + e.title
+            line.contentDescription = line.text
         }
         ::bind
     }

@@ -122,7 +122,7 @@ class LauncherViews(private val a: MainActivity, private val root: LinearLayout)
             HOME -> listOf(data.settings, data.latest, data.forecast, data.news.asSequence()
                 .filter { it.readAt == 0L }.take(1).toList(), data.resume, data.feeds, minute, playing, a.currentRadio, a.radioStatus)
             BOOKS -> listOf(data.books, data.authors, data.scanning, data.shelfQuery, a.vm.query.value)
-            NEWS -> listOf(data.settings, data.feeds, a.favorites, if (a.favorites) data.saved else data.news)
+            NEWS -> listOf(data.settings, a.favorites, if (a.favorites) data.saved else data.news)
             AUDIO -> listOf(data.feeds, data.shows)
             MORE -> listOf(data.settings)
             else -> null

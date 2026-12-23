@@ -301,7 +301,8 @@ open class MainActivity : ComponentActivity() {
         heightDp = (root.height / resources.displayMetrics.density).toInt()
         large = wideType
         rows = when (screen) {
-            NEWS -> ((listDp - barDp) / if (large) 112 else 126)
+            // Headlines use two lines at normal scale and one at large scale.
+            NEWS -> (listDp - barDp) / if (large) 84 else 96
             AUDIO -> ((listDp - 2 * barDp) / if (large) 103 else 83)
             EPISODES -> (listDp / if (large) 168 else 121)
             else -> ((listDp - barDp) / if (large) 108 else 88)

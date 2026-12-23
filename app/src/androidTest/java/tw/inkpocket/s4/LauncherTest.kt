@@ -1,6 +1,5 @@
 package tw.inkpocket.s4
 
-import android.view.View
 import android.widget.TextView
 import androidx.core.view.descendants
 import androidx.room.Room
@@ -21,13 +20,18 @@ class LauncherTest {
         ActivityScenario.launch(LargeTextActivity::class.java).use { scene ->
             inst.waitForIdleSync()
             scene.onActivity { a ->
-                val news = (0..a.rows).map { Entry("feed", "$it", "測試標題 $it", null, "", null) }
-                a.preview = HomeData(news = news)
+                val source = Feed("feed", NEWS, "測試來源", "https://example.invalid/")
+                val published = 1704110400000L
+                val news = List(4) { Entry(source.id, "$it", "測試標題 $it", null, "本文", published, contentType = "來源內文") }
+                val preview = HomeData(news = news, feeds = listOf(source))
+                a.preview = preview
                 a.go(NEWS)
                 val initial = a.body
                 fun visible() = a.body.descendants.filterIsInstance<TextView>()
-                    .filter { (it.parent as View).visibility == View.VISIBLE }.map { it.text.toString() }.toList()
-                assertTrue("● 測試標題 0" in visible())
+                    .filter { it.isShown }.map { it.text.toString() }.toList()
+                assertEquals(3, a.rows)
+                assertEquals(news.take(3).map { "● " + it.title }, visible().filter { it.startsWith("●") })
+                assertFalse(visible().any { source.title in it || timestamp(published).take(5) in it || "全文" in it })
                 a.turn!!(1)
                 assertSame(initial, a.body)
                 assertEquals(1, a.page)
@@ -50,9 +54,14 @@ class LauncherTest {
                 a.favorites = true
                 a.draw()
                 assertTrue("收藏 · 1" in visible())
-                a.preview = HomeData(news = news)
+                a.preview = preview
                 a.draw()
                 assertTrue("尚未收藏新聞" in visible())
+                a.favorites = false
+                a.article = news.first()
+                a.go(STORY)
+                val story = visible().joinToString()
+                assertTrue(story, timestamp(published) in story && source.title in story)
             }
         }
     }

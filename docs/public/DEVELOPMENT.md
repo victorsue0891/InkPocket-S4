@@ -14,7 +14,7 @@
 | 設定與資料庫 | [Store](../../app/src/main/java/tw/inkpocket/s4/Store.kt) 與 [Room 歷次 schema](../../app/schemas/) |
 | 文件選取 | [picker](../../picker/) 為選用的獨立 APK，提供唯讀 DocumentsProvider。 |
 
-主程式 1.13（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
+主程式 1.14（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
 
 ## 建置與本機測試
 
@@ -27,7 +27,7 @@
 python -B -m unittest discover -s scripts
 ```
 
-測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。首次公開的版本在乾淨工作目錄通過主程式 44 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 仍有警告，主程式 39 項、選擇器 3 項。
+測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。1.14 通過主程式 44 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 無錯誤，主程式仍有 36 項警告、選擇器 3 項。
 
 ## 在 S4 驗證
 
@@ -42,6 +42,29 @@ adb shell am instrument -w -e class tw.inkpocket.s4.EpubFontDeviceTest tw.inkpoc
 [實機測試](../../app/src/androidTest/java/tw/inkpocket/s4/)還包含播放、網路、續讀和版面案例。部分案例需要網路、特定資料或額外參數。若只想驗證 EPUB，使用上方單項命令即可。測試書、RSS 和音訊樣本放在 [testFixturesData](../../app/src/testFixturesData/)。
 
 `scripts/s4.py` 不帶參數時只讀取診斷資訊。`s4_health.py` 的 `--apply` 和 `--restore` 會變更特定韌體的系統設定，一般安裝和測試不需要這些選項。診斷輸出和備份請存放在本機，回報問題時移除序號、私人路徑及書目。
+
+### 新聞清單回歸測試
+
+1.14 在 S4 上通過以下 3 項實機測試。新聞案例使用四則合成文章，驗證第一頁三則、第二頁一則，以及收藏、未讀標記和內文來源日期。版面測試另涵蓋預設與 130% 字級。
+
+```bash
+adb shell am instrument -w -e class tw.inkpocket.s4.LauncherTest#newsReuseAndInvalidation,tw.inkpocket.s4.LayoutTest tw.inkpocket.s4.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+## 閱讀器實測
+
+在一台 S4（Android 11、480 × 800）上直接開啟同一份 12 章、40,875 字元的合成繁中 EPUB。兩套都用 S4 TC Bold，原廠字級 41、KOReader 字級 52。以下列出中位數。
+
+| 項目 | 原廠 1.0.42 | KOReader v2025.04-143 |
+| --- | ---: | ---: |
+| 冷啟動至畫面穩定，估計值 | 2.95 秒 | 3.32 秒 |
+| 翻頁至首幀 | 122 ms | 68 ms |
+| 開書後主程序記憶體 PSS | 65.6 MiB | 54.0 MiB |
+| 重開後回到相同正文 | 4/4 | 4/4 |
+
+每套各冷啟動 4 次，保留書籍快取。從 Android 啟動紀錄算到閱讀圖層在觀測期間的最後一幀，啟動指令返回後再觀測 5 秒。狀態列重繪可能影響結果。
+
+翻頁共兩輪，第二輪對調閱讀器順序。每輪用 ADB 送出 5 次 `PAGE_DOWN` 和 5 次 `PAGE_UP`，從系統記錄的使用者活動時間算到 SurfaceFlinger 閱讀圖層的下一幀。兩套各 20 次翻頁都成功，回到相同頁面時正文區像素一致。這次測量只涵蓋軟體更新，未測實體按鍵、電子紙刷新、殘影或耗電。
 
 ## 資料來源與授權
 
