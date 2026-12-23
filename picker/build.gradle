@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+    id 'org.jetbrains.kotlin.android' version '2.0.21'
+}
+android {
+    namespace 'tw.inkpocket.s4.picker'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'tw.inkpocket.s4.picker'
+        minSdk 26
+        // Android 11 S4 has no DocumentsUI. Use its Android 10 read-only
+        // storage compatibility mode in this offline helper only.
+        targetSdk 29
+        versionCode 2
+        versionName '1.1'
+    }
+    // This private S4 compatibility APK is installed over USB, never published
+    // on Google Play. Keep the Play target API policy visible as a warning.
+    lint { warning 'ExpiredTargetSdkVersion' }
+    sourceSets {
+        main.java.srcDir '../search/java'
+        main.assets.srcDir '../search/assets'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

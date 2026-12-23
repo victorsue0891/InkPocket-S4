@@ -1,0 +1,53 @@
+{
+  "latitude": 25.033,
+  "longitude": 121.5654,
+  "timezone": "Asia/Taipei",
+  "utc_offset_seconds": 28800,
+  "current": {
+    "time": "2026-12-21T07:00",
+    "temperature_2m": 21,
+    "apparent_temperature": 20,
+    "weather_code": 3,
+    "wind_speed_10m": 5
+  },
+  "hourly": {
+    "time": [
+      "2026-12-21T12:00",
+      "2026-12-21T13:00",
+      "2026-12-21T14:00",
+      "2026-12-21T15:00",
+      "2026-12-21T16:00",
+      "2026-12-21T17:00"
+    ],
+    "precipitation_probability": [
+      10,
+      30,
+      null,
+      60,
+      25,
+      5
+    ],
+    "temperature_2m": [
+      21,
+      22,
+      23,
+      22,
+      21,
+      21
+    ]
+  },
+  "daily": {
+    "time": [
+      "2026-12-21"
+    ],
+    "temperature_2m_min": [
+      18
+    ],
+    "temperature_2m_max": [
+      23
+    ],
+    "weather_code": [
+      61
+    ]
+  }
+}

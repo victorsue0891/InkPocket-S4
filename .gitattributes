@@ -1,0 +1,10 @@
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.epub binary
+*.wav binary
+app/src/testFixturesData/books/big5.txt binary
+app/src/testFixturesData/books/wind.txt -text whitespace=cr-at-eol
+search/assets/zhuyin.tsv text eol=lf

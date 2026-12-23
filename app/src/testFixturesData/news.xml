@@ -1,0 +1,4 @@
+<rss version="2.0"><channel><title>口袋日報</title><description>示例</description><link>https://example.invalid/</link>
+<item><title>風的方向</title><guid isPermaLink="false">A1</guid><description><![CDATA[<p>海岸吹起北風。</p>]]></description></item>
+<item><title>風的方向</title><guid isPermaLink="false">A1</guid><description>海岸吹起北風。</description></item>
+<item><title>河邊的書店</title><link>https://example.invalid/shop</link></item></channel></rss>

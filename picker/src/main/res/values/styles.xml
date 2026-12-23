@@ -1,0 +1,10 @@
+<resources>
+    <style name="Picker" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#ffffff</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">#111111</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

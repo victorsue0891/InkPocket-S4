@@ -1,0 +1,6 @@
+<paths>
+    <external-files-path name="books" path="Books/"/>
+    <files-path name="shared" path="Books/"/>
+    <cache-path name="utf8" path="utf8/"/>
+    <cache-path name="reader" path="epub-font/"/>
+</paths>
