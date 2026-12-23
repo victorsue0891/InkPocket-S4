@@ -38,8 +38,8 @@ fun MainActivity.shelf() {
         tabs.fill(button(name, chosen, 15) {
             when (index) {
                 0 -> directory()
-                3 -> searchDialog("搜尋書名或作者", "留空清除", q.q, style) { term ->
-                    vm.query.value = ShelfQuery(q = term, mode = q.mode, rows = rows)
+                3 -> searchDialog("搜尋書名或作者", "全書架，留空清除", q.q, style) { term ->
+                    vm.query.value = ShelfQuery(q = term, rows = rows)
                 }
                 else -> vm.query.value = ShelfQuery(mode = index, rows = rows)
             }

@@ -14,7 +14,7 @@
 | 設定與資料庫 | [Store](../../app/src/main/java/tw/inkpocket/s4/Store.kt) 與 [Room 歷次 schema](../../app/schemas/) |
 | 文件選取 | [picker](../../picker/) 為選用的獨立 APK，提供唯讀 DocumentsProvider。 |
 
-主程式 1.15（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
+主程式 1.16（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
 
 ## 建置與本機測試
 
@@ -30,6 +30,8 @@ python -B -m unittest discover -s scripts
 測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。1.15 通過主程式 47 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 無錯誤，主程式仍有 36 項警告、選擇器 3 項。
 
 ## 在 S4 驗證
+
+1.16 的 `AuthorShelfTest.searchAlwaysUsesWholeShelf` 會從「作者」、「釘選」和「最近」各送出一次搜尋，確認查詢範圍都回到全書架第一頁。主程式通過 47 項 JVM 測試，Lint 0 錯誤、36 項警告。S4 上的書架、注音與版面測試共 9 項通過。
 
 先備份個人檔案，確認只連接目標 S4，暫停個人播放與下載。依[快速安裝](../../README.md#快速安裝)安裝同一份建置的主程式。若簽章不同，請先取得相符簽章，避免為覆蓋安裝清除應用程式資料。
 

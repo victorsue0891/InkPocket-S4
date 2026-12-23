@@ -1,14 +1,21 @@
 package tw.inkpocket.s4
 
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 import androidx.core.view.descendants
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matchers.allOf
 import org.junit.*
 import org.junit.Assert.*
 
@@ -93,47 +100,64 @@ class AuthorShelfTest {
         }
     }
 
+    private fun ActivityScenario<MainActivity>.await(check: (MainActivity) -> Boolean) {
+        repeat(180) {
+            inst.waitForIdleSync()
+            var ready = false
+            onActivity { ready = check(it) }
+            if (ready) return
+            Thread.sleep(50)
+        }
+        error("Shelf timeout")
+    }
+
+    @Test fun searchAlwaysUsesWholeShelf() {
+        val term = "救援"
+        ActivityScenario.launch(MainActivity::class.java).use { scene ->
+            scene.onActivity { it.go(BOOKS) }
+            for ((mode, tab) in listOf("作者", "釘選", "最近").withIndex()) {
+                onView(allOf(withText(tab), hasSibling(withText("搜尋")))).perform(click())
+                scene.await { it.data.shelfQuery.mode == mode && it.data.shelfQuery.q.isEmpty() }
+                onView(withText("搜尋")).perform(click())
+                onView(isAssignableFrom(EditText::class.java)).inRoot(isDialog()).perform(replaceText(term))
+                onView(withText("搜尋")).inRoot(isDialog()).perform(click())
+                scene.await { it.data.shelfQuery.q == term }
+                scene.onActivity { assertEquals(ShelfQuery(q = term, rows = it.rows), it.data.shelfQuery) }
+            }
+        }
+    }
+
     @Test fun authorNavigation() {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("authorShelf") == "true")
         ActivityScenario.launch(MainActivity::class.java).use { scene ->
-            fun await(check: (MainActivity) -> Boolean) {
-                repeat(180) {
-                    inst.waitForIdleSync()
-                    var ready = false
-                    scene.onActivity { ready = check(it) }
-                    if (ready) return
-                    Thread.sleep(50)
-                }
-                error("Shelf timeout")
-            }
             lateinit var chosen: AuthorGroup
             var offset = 0
             scene.onActivity { it.go(BOOKS) }
-            await { it.data.authors.isNotEmpty() && it.data.shelfQuery == it.vm.query.value }
+            scene.await { it.data.authors.isNotEmpty() && it.data.shelfQuery == it.vm.query.value }
             scene.onActivity { a ->
                 assertTrue(a.body.descendants.filterIsInstance<TextView>().any { it.text=="作者" })
                 assertTrue(a.body.descendants.filterIsInstance<TextView>().none { it.text=="全部" })
                 a.turn!!.invoke(1)
             }
-            await { it.data.shelfQuery.start>0 && it.data.authors.isNotEmpty() }
+            scene.await { it.data.shelfQuery.start>0 && it.data.authors.isNotEmpty() }
             scene.onActivity { a ->
                 offset = a.data.shelfQuery.start
                 chosen = a.data.authors.first()
                 assertTrue(a.body.descendants.first { it.contentDescription=="${chosen.name}，${chosen.total} 本" }.performClick())
             }
-            await { it.data.shelfQuery.author == chosen.name && it.data.books.isNotEmpty() }
+            scene.await { it.data.shelfQuery.author == chosen.name && it.data.books.isNotEmpty() }
             scene.onActivity { a ->
                 assertTrue(a.data.books.all { it.shelfAuthor == chosen.name })
                 if (chosen.total > a.rows) a.turn!!.invoke(1)
             }
-            await { chosen.total <= it.rows || it.data.shelfQuery.start > 0 }
+            scene.await { chosen.total <= it.rows || it.data.shelfQuery.start > 0 }
             scene.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            await { it.data.shelfQuery.directory && it.data.shelfQuery.start == offset }
+            scene.await { it.data.shelfQuery.directory && it.data.shelfQuery.start == offset }
             scene.onActivity { a ->
                 assertEquals(chosen, a.data.authors.first())
                 a.vm.query.value = ShelfQuery(filter=chosen.name, rows=a.data.shelfQuery.rows)
             }
-            await { it.data.shelfQuery.filter==chosen.name && it.data.authors.isNotEmpty() }
+            scene.await { it.data.shelfQuery.filter==chosen.name && it.data.authors.isNotEmpty() }
             scene.onActivity { a ->
                 assertTrue(a.data.authors.any { it == chosen })
                 assertTrue(a.body.descendants.filter(View::isClickable).all { it.height >= a.dp(48)-1 })
