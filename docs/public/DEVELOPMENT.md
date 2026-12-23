@@ -14,7 +14,7 @@
 | 設定與資料庫 | [Store](../../app/src/main/java/tw/inkpocket/s4/Store.kt) 與 [Room 歷次 schema](../../app/schemas/) |
 | 文件選取 | [picker](../../picker/) 為選用的獨立 APK，提供唯讀 DocumentsProvider。 |
 
-主程式 1.14（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
+主程式 1.15（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
 
 ## 建置與本機測試
 
@@ -27,7 +27,7 @@
 python -B -m unittest discover -s scripts
 ```
 
-測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。1.14 通過主程式 44 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 無錯誤，主程式仍有 36 項警告、選擇器 3 項。
+測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。1.15 通過主程式 47 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 無錯誤，主程式仍有 36 項警告、選擇器 3 項。
 
 ## 在 S4 驗證
 
@@ -51,6 +51,17 @@ adb shell am instrument -w -e class tw.inkpocket.s4.EpubFontDeviceTest tw.inkpoc
 adb shell am instrument -w -e class tw.inkpocket.s4.LauncherTest#newsReuseAndInvalidation,tw.inkpocket.s4.LayoutTest tw.inkpocket.s4.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
+### 新聞簡轉繁
+
+[NewsChinese](../../app/src/main/java/tw/inkpocket/s4/NewsChinese.kt) 在同步工作中使用 OpenCC 的 S2TW 設定。先從字典建立簡體字索引，偵測到簡體字時才載入完整轉換引擎。轉換完成後沿用原有的文章識別碼寫入 Room，清單、晨報與搜尋共用同一份文字。
+
+第一個測試用合成資料驗證離線篩選與收藏。第二個測試需要網路，會從[美國之音中文網](https://www.voachinese.com/rssfeeds)讀取新聞，使用記憶體資料庫測試轉換、篩選及畫面，不加入正式訂閱。實際篇數與標題會隨時間更動。
+
+```bash
+adb shell am instrument -w -e class tw.inkpocket.s4.NewsDeviceTest#offlineTraditionalNews tw.inkpocket.s4.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e voa true -e class tw.inkpocket.s4.NewsDeviceTest#liveVoa tw.inkpocket.s4.test/androidx.test.runner.AndroidJUnitRunner
+```
+
 ## 閱讀器實測
 
 在一台 S4（Android 11、480 × 800）上直接開啟同一份 12 章、40,875 字元的合成繁中 EPUB。兩套都用 S4 TC Bold，原廠字級 41、KOReader 字級 52。以下列出中位數。
@@ -67,6 +78,8 @@ adb shell am instrument -w -e class tw.inkpocket.s4.LauncherTest#newsReuseAndInv
 翻頁共兩輪，第二輪對調閱讀器順序。每輪用 ADB 送出 5 次 `PAGE_DOWN` 和 5 次 `PAGE_UP`，從系統記錄的使用者活動時間算到 SurfaceFlinger 閱讀圖層的下一幀。兩套各 20 次翻頁都成功，回到相同頁面時正文區像素一致。這次測量只涵蓋軟體更新，未測實體按鍵、電子紙刷新、殘影或耗電。
 
 ## 資料來源與授權
+
+- [OpenccJava 1.6.1](https://github.com/laisuk/OpenccJava/tree/v1.6.1) 使用 MIT 授權，[授權聲明](../../app/src/main/assets/OpenccJava-LICENSE.txt)隨主程式提供。[OpenCC](https://github.com/BYVoid/OpenCC) 字典由 OpenCC contributors 提供，Apache 2.0 授權收在 APK 的 `dicts/LICENSE`。
 
 - 離線注音字表衍生自 [OpenVanilla 小麥注音](https://github.com/openvanilla/McBopomofo/tree/93b0bf56e54ef1c4f8e134e22278dd35865ddc1c/Source/Data)。[原始授權與版權聲明](../../search/assets/McBopomofo-LICENSE.txt)隨兩個 APK 附上。重建時請把指定版本的 `BPMFBase.txt`、`phrase.occ` 和 `LICENSE.txt` 放入同一個資料夾，執行 `python scripts/build_zhuyin.py <資料夾路徑>`，腳本會核對 SHA-256。
 - 天氣來自 [Open-Meteo](https://open-meteo.com/)，部署前請查閱[服務條款](https://open-meteo.com/en/terms)。

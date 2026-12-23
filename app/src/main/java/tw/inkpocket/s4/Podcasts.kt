@@ -13,7 +13,8 @@ val podcastSources = linkedMapOf(
     "下一本讀什麼？" to "https://feed.firstory.me/rss/user/cl39lz2ky01co01ugaba7gr9y",
     "科技浪 Tech.wav" to "https://feed.firstory.me/rss/user/cm3o5681s06e801v3fxpjehwb",
     "游庭皓的財經皓角" to "https://feeds.soundcloud.com/users/soundcloud:users:735679489/sounds.rss",
-    "硅谷101" to "https://feeds.fireside.fm/sv101/rss"
+    "硅谷101" to "https://feeds.fireside.fm/sv101/rss",
+    "公視每日新聞 Daily News" to "https://anchor.fm/s/27b2c13c/podcast/rss"
 )
 
 fun seedPodcasts(db: SupportSQLiteDatabase) {

@@ -74,6 +74,6 @@ fun MainActivity.filters() {
     val summary = "已合併 ${data.merged} 則"
     if (!large) body.fill(label(summary, 14))
     controls("清除" to { vm.change { it.remove(includeKey); it.remove(excludeKey) } },
-        "說明" to { showInfo("$summary。搜尋標題和已存文字，排除優先。短英文詞完整比對，收藏不篩選。") },
+        "說明" to { showInfo("$summary。新聞同步時自動簡轉繁。搜尋標題和已存文字，排除優先。短英文詞完整比對，收藏不篩選。") },
         "看新聞" to { favorites = false; go(NEWS) })
 }

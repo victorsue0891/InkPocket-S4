@@ -72,9 +72,9 @@ class NewsTest {
     }
 
     @Test fun catalogAndTerms() {
-        assertEquals(9, catalog.distinctBy { it.url }.size)
+        assertEquals(10, catalog.distinctBy { it.url }.size)
         assertTrue(catalog.all { https(it.url) == it.url })
-        assertEquals(listOf("公視新聞網","中央社國際","科技新報","INSIDE","癮科技 Cool3C"),
+        assertEquals(listOf("公視新聞網","中央社國際","科技新報","INSIDE","癮科技 Cool3C","BBC 中文","紐約時報中文網"),
             catalog.filter { it.default }.map { it.name })
         assertEquals(listOf("AI","半導體","Linux","New York"), words(" AI、半導體,ai，Linux\nNew York；"))
     }

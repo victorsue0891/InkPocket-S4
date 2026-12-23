@@ -16,10 +16,11 @@ val catalog = listOf(
     NewsSource("科技新報", "https://technews.tw/feed/", "半導體與產業", true),
     NewsSource("INSIDE", "https://www.inside.com.tw/feed/rss", "科技與創業", true),
     NewsSource("癮科技 Cool3C", "https://www.cool3c.com/rss", "硬體與新品", true),
+    NewsSource("BBC 中文", "https://feeds.bbci.co.uk/zhongwen/trad/rss.xml", "國際觀點", true),
+    NewsSource("紐約時報中文網", "https://cn.nytimes.com/rss/zh-hant/", "國際深度報導", true),
     NewsSource("中央社科技", "https://feeds.feedburner.com/rsscna/technology", "科技動態"),
     NewsSource("中央社生活", "https://feeds.feedburner.com/rsscna/lifehealth", "生活與醫藥"),
-    NewsSource("報導者", "https://www.twreporter.org/a/rss2.xml", "深度報導"),
-    NewsSource("BBC 中文", "https://feeds.bbci.co.uk/zhongwen/trad/rss.xml", "國際觀點")
+    NewsSource("報導者", "https://www.twreporter.org/a/rss2.xml", "深度報導")
 )
 
 fun Feed.label() = catalog.firstOrNull { it.url == url }?.name ?: title
@@ -46,7 +47,7 @@ fun articleQuery(settings: Preferences): SimpleSQLiteQuery {
         WHERE f.enabled=1 AND f.kind=?""")
     args += NEWS
     for (key in listOf(includeKey, excludeKey)) {
-        val terms = words(settings[key])
+        val terms = words(settings[key]).map(NewsChinese::convert).distinct()
         if (terms.isEmpty()) continue
         sql.append(if (key == includeKey) " AND (" else " AND NOT (")
         sql.append(terms.joinToString(" OR ") {
@@ -57,7 +58,10 @@ fun articleQuery(settings: Preferences): SimpleSQLiteQuery {
             } else {
                 args += it
                 args += it
-                "(instr(lower(e.title),lower(?)) > 0 OR instr(lower(e.text),lower(?)) > 0)"
+                if ('台' in it || '臺' in it)
+                    "(instr(replace(lower(e.title),'臺','台'),replace(lower(?),'臺','台')) > 0 OR " +
+                        "instr(replace(lower(e.text),'臺','台'),replace(lower(?),'臺','台')) > 0)"
+                else "(instr(lower(e.title),lower(?)) > 0 OR instr(lower(e.text),lower(?)) > 0)"
             }
         })
         sql.append(")")

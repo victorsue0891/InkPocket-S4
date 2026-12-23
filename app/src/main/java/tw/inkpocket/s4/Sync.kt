@@ -38,7 +38,8 @@ fun interface Transport {
     fun subscription(feed: Feed): Subscription {
         val payload = fetch(feed.url, feed.etag)
         return Subscription(payload.bytes?.let {
-            if (feed.kind == AUDIO) parsePodcast(feed.id, it.inputStream()) else parseFeed(feed.id, it)
+            if (feed.kind == AUDIO) parsePodcast(feed.id, it.inputStream())
+            else parseFeed(feed.id, it).traditionalNews()
         }, payload.tag)
     }
 }
