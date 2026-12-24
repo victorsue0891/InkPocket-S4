@@ -8,13 +8,19 @@
 
 墨間是為 **XTEINK S4** 做的繁體中文 Android 桌面。這塊 480 × 800 的黑白螢幕上，我們把空間留給大字、好按的翻頁鍵，還有一點點賽博龐克的切角和電路紋。
 
-[快速安裝](#快速安裝) · [操作指南](docs/public/GUIDE.md) · [開發與測試](docs/public/DEVELOPMENT.md) · [回報問題](https://github.com/victorsue0891/InkPocket-S4/issues)
+[快速安裝](#快速安裝) · [圖文使用說明書](docs/public/manual-1.19/InkPocket-S4.md) · [操作指南](docs/public/GUIDE.md) · [開發與測試](docs/public/DEVELOPMENT.md) · [回報問題](https://github.com/victorsue0891/InkPocket-S4/issues)
 
 | ㄅㄆㄇ 找作者 | 今天想聽哪一集？ | 讀久一點，少亮一點 |
 | :---: | :---: | :---: |
 | <img src="docs/public/images/zhuyin.png" width="224" alt="墨間的繁體注音鍵盤與候選字"> | <img src="docs/public/images/podcasts.png" width="224" alt="收聽頁的 Podcast 清單與網路電台分頁"> | <img src="docs/public/images/reading.png" width="224" alt="閱讀與省電頁面，顯示 EPUB 字型與 90 秒降光"> |
 
 *三張都是 S4 實機畫面，分別來自 1.9、1.12 與 1.13。*
+
+## 跟著 44 張實機畫面玩轉墨間
+
+剛放進去的新書要去哪裡找？下載的 Podcast 聽到一半就睡著，音檔還在嗎？[墨間 1.19 圖文使用說明書](docs/public/manual-1.19/InkPocket-S4.md)把常用操作拆成九章，從目錄就能跳到想看的步驟。截圖以已裝好 KOReader 並授權書夾的 S4 為例，第一次使用請先看[快速安裝](#快速安裝)。
+
+想帶著走？下載 [HTML 離線版](docs/public/manual-1.19/InkPocket-S4-1.19-Manual.html?raw=true)，用瀏覽器開啟就能點圖放大。偏好 Markdown 的讀者可以下載 [ZIP 圖文包](docs/public/manual-1.19/InkPocket-S4-1.19-Manual.zip?raw=true)，解壓後保留旁邊的 `images` 資料夾。
 
 ## 讓 S4 陪你過一天
 

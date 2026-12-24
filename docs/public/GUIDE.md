@@ -1,6 +1,6 @@
 # 從第一本書開始
 
-[回到墨間](../../README.md) · [建置與測試](DEVELOPMENT.md)
+[回到墨間](../../README.md) · [1.19 圖文使用說明書（44 張實機畫面）](manual-1.19/InkPocket-S4.md) · [建置與測試](DEVELOPMENT.md)
 
 ## 先找一本書試試
 
