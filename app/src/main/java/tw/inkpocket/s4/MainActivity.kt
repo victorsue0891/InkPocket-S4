@@ -28,6 +28,7 @@ const val IMPORT = "匯入"
 const val DETAILS = "書籍"
 const val APPS = "應用程式"
 const val STORY = "選讀"
+const val ORIGINAL = "文字原文"
 const val PLAYER = "播放"
 const val RECOVER = "桌面復原"
 
@@ -36,6 +37,15 @@ val defaultKeys = PageKeys { code ->
     when (code) {
         KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_DPAD_DOWN -> 1
         KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_DPAD_UP -> -1
+        else -> 0
+    }
+}
+
+internal fun newsKeyDirection(screen: String, keyCode: Int): Int {
+    if (screen != NEWS && screen != STORY && screen != ORIGINAL) return 0
+    return when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP -> -1
+        KeyEvent.KEYCODE_VOLUME_DOWN -> 1
         else -> 0
     }
 }
@@ -50,6 +60,7 @@ open class MainActivity : ComponentActivity() {
     internal val standby by lazy { Standby(this) }
     internal val power by lazy { ReadingPower(this) }
     val pagination = Pagination()
+    internal var browser = TextBrowser(this)
     var launchable: List<Pair<String, ComponentName>>? = null
         private set
     private var loadingApps: Job? = null
@@ -122,6 +133,7 @@ open class MainActivity : ComponentActivity() {
                 power.toggleFocus()
                 return@addCallback
             }
+            if (screen == ORIGINAL && browser.back()) return@addCallback
             if (screen == BOOKS && vm.query.value.author != null) {
                 vm.query.value = vm.query.value.backToDirectory()
                 return@addCallback
@@ -246,12 +258,32 @@ open class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
+    override fun onDestroy() {
+        browser.clear()
+        super.onDestroy()
+    }
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) standby.trim()
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) views.trim(level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
     }
+
+    // Keep each press with its original screen through repeats and release.
+    private val newsKeysDown = mutableSetOf<Int>()
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (event.repeatCount == 0) {
+                newsKeysDown.remove(keyCode)
+                val direction = newsKeyDirection(screen, keyCode)
+                if (direction != 0) {
+                    newsKeysDown.add(keyCode)
+                    turn?.invoke(direction)
+                }
+            }
+            return keyCode in newsKeysDown || super.onKeyDown(keyCode, event)
+        }
         val direction = keys.direction(keyCode)
         if (direction == 0 || turn == null) return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) turn?.invoke(direction)
@@ -259,6 +291,7 @@ open class MainActivity : ComponentActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (newsKeysDown.remove(keyCode)) return true
         if (keys.direction(keyCode) != 0 && turn != null) return true
         return super.onKeyUp(keyCode, event)
     }
@@ -283,6 +316,7 @@ open class MainActivity : ComponentActivity() {
     }
     fun go(to: String) {
         openingBook?.cancel()
+        if (screen == ORIGINAL && to != ORIGINAL) browser.clear()
         if (to in mainTabs) {
             history.clear()
             morning = emptyList()
@@ -325,6 +359,7 @@ open class MainActivity : ComponentActivity() {
             FILTERS -> filters()
             QUOTAS -> quotas()
             STORY -> story()
+            ORIGINAL -> browser.render()
             AUDIO -> podcasts()
             RADIO -> radioScreen()
             EPISODES -> episodeList()

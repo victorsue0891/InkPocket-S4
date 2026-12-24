@@ -140,7 +140,7 @@ fun MainActivity.feeds() {
         }
     }
 }
-private fun MainActivity.copyLink(url: String) {
+internal fun MainActivity.copyLink(url: String) {
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("網址", url))
     toast("已複製網址")
 }
@@ -269,12 +269,13 @@ fun MainActivity.textPages(text: String, reserved: Int, sp: Int = 17) {
     val available = if (power.focused) heightDp - barDp - 5 else listDp - reserved - 3
     val maxH = dp(available.coerceAtLeast(48))
     val offsets = pagination.offsets(text, view, width, maxH)
-    if (screen == STORY) {
+    val reading = screen == STORY || screen == ORIGINAL
+    if (reading) {
         power.anchor?.let { start -> page = offsets.indexOfLast { it <= start } }
         power.anchor = null
     }
     page = page.coerceIn(0, offsets.lastIndex)
-    if (screen == STORY) power.offset = offsets[page]
+    if (reading) power.offset = offsets[page]
     val end = offsets.getOrNull(page + 1)
     val slice = text.substring(offsets[page], end ?: text.length)
     view.text = if (end == null) slice else slice.removeSuffix("\n")
@@ -290,18 +291,21 @@ fun MainActivity.story() {
     val e = summary?.copy(text = selected.text) ?: selected
     val i = morning.indexOfFirst { it.feedId == e.feedId && it.stableId == e.stableId }
     val kind = if (e.text.isBlank()) "僅標題" else e.contentType
-    if (!power.focused) body.add(row().apply {
-        fill(label(if (i < 0) kind else "晨報 ${i+1}/${morning.size}", 16, true))
-        add(button("專注", sp = 15) { power.toggleFocus() }, if (large) 88 else 76)
-        add(button("返回", sp = 15) { onBackPressedDispatcher.onBackPressed() }, if (large) 88 else 76)
-    }, headingDp)
+    readingHeader(if (i < 0) kind else "晨報 ${i+1}/${morning.size}")
     val text = e.title + "\n" + source(e) + (if (i >= 0) "　${e.contentType}" else "") + "\n\n" + e.text.ifBlank { "來源僅提供標題或連結，未取得內文。" }
     textPages(text, if (e.url != null) 2 * barDp else barDp)
     if (power.focused) return
-    if (e.url != null) controls("原文" to {
-        external(Intent(Intent.ACTION_VIEW, Uri.parse(e.url))) { toast("無瀏覽器，可複製網址") }
-    }, "複製網址" to { copyLink(e.url) })
+    if (e.url != null) controls("原文" to { browser.open(e.url, e.title) },
+        "複製網址" to { copyLink(e.url) })
     val next = if (i >= 0) morning.getOrNull(i + 1) else summary?.let { list.getOrNull(list.indexOf(it) + 1) }
     controls((if (e.starred) "已收藏" else "收藏") to { lifecycleScope.launch { db.star(e.feedId, e.stableId) } },
         (if (next == null) "已讀完" else "下一則") to { if (next == null) go(NEWS) else showStory(next, morning, fromSaved) })
+}
+
+internal fun MainActivity.readingHeader(title: String) {
+    if (!power.focused) body.add(row().apply {
+        fill(label(title, 16, true))
+        add(button("專注", sp = 15) { power.toggleFocus() }, if (large) 88 else 76)
+        add(button("返回", sp = 15) { onBackPressedDispatcher.onBackPressed() }, if (large) 88 else 76)
+    }, headingDp)
 }

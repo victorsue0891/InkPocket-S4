@@ -1,9 +1,22 @@
 package tw.inkpocket.s4
 
+import android.view.KeyEvent
 import org.junit.Assert.*
 import org.junit.Test
 
 class NewsTest {
+    @Test fun sideKeysFollowPageDirectionsOnlyWhileReadingNews() {
+        for (screen in listOf(NEWS, STORY, ORIGINAL)) {
+            assertEquals(screen, -1, newsKeyDirection(screen, KeyEvent.KEYCODE_VOLUME_UP))
+            assertEquals(screen, 1, newsKeyDirection(screen, KeyEvent.KEYCODE_VOLUME_DOWN))
+            assertEquals(screen, 0, newsKeyDirection(screen, KeyEvent.KEYCODE_BACK))
+        }
+        for (screen in listOf(HOME, BOOKS, MORE, AUDIO, RADIO, PLAYER, FEEDS, FILTERS)) {
+            assertEquals(screen, 0, newsKeyDirection(screen, KeyEvent.KEYCODE_VOLUME_UP))
+            assertEquals(screen, 0, newsKeyDirection(screen, KeyEvent.KEYCODE_VOLUME_DOWN))
+        }
+    }
+
     private val feeds = (1..5).map { Feed("f$it", NEWS, "feed$it", "https://example.invalid/$it") }
     private val articles = feeds.flatMapIndexed { i, f ->
         (1..6).map { Entry(f.id, "$it", "News $i $it", null, "Body", (1000L - i * 10 - it)) }

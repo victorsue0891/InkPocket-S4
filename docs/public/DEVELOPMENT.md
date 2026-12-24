@@ -11,10 +11,11 @@
 | 書架、作者與注音 | [Books](../../app/src/main/java/tw/inkpocket/s4/Books.kt) 讀取授權檔案，[Authors](../../app/src/main/java/tw/inkpocket/s4/Authors.kt) 處理檔名和作者，[search](../../search/) 提供共用注音鍵盤。 |
 | EPUB 字型 | [EpubStyles](../../app/src/main/java/tw/inkpocket/s4/EpubStyles.kt) 處理樣式，[EpubCache](../../app/src/main/java/tw/inkpocket/s4/EpubCache.kt) 管理大小、清除和淘汰。 |
 | 天氣、新聞與背景播放 | [Sync](../../app/src/main/java/tw/inkpocket/s4/Sync.kt)、[News](../../app/src/main/java/tw/inkpocket/s4/News.kt)、[PlayerService](../../app/src/main/java/tw/inkpocket/s4/PlayerService.kt) |
+| 文字瀏覽器 | [WebArticle](../../app/src/main/java/tw/inkpocket/s4/WebArticle.kt) 讀取網頁並擷取正文，[TextBrowser](../../app/src/main/java/tw/inkpocket/s4/TextBrowser.kt) 管理連結、取消載入、重試與頁碼。 |
 | 設定與資料庫 | [Store](../../app/src/main/java/tw/inkpocket/s4/Store.kt) 與 [Room 歷次 schema](../../app/schemas/) |
 | 文件選取 | [picker](../../picker/) 為選用的獨立 APK，提供唯讀 DocumentsProvider。 |
 
-主程式 1.16（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
+主程式 1.19（`tw.inkpocket.s4`，target 34）及選擇器 1.1（`tw.inkpocket.s4.picker`，target 29）都使用 Kotlin 和原生 Android Views。最低 API 26。選擇器保留 Android 11 的舊版儲存空間相容模式，供缺少系統文件選擇器的 S4 側載。其他機型和韌體請另行確認。
 
 ## 建置與本機測試
 
@@ -30,6 +31,12 @@ python -B -m unittest discover -s scripts
 測試報告位於各模組的 `build/reports/`。Python 工具測試使用模擬裝置輸出，不需要連接 S4。1.15 通過主程式 47 項、選擇器 2 項 JVM 測試與 11 項 Python 測試。Lint 無錯誤，主程式仍有 36 項警告、選擇器 3 項。
 
 ## 在 S4 驗證
+
+1.19 移除 S4 專用的按鍵反轉。`newsKeyDirection` 只在 `NEWS`、`STORY` 和 `ORIGINAL` 將音量＋映射到上一頁、音量－映射到下一頁。`NewsTest` 直接驗證方向及生效範圍。`TextBrowserTest` 涵蓋長按、首尾頁、空清單、載入中、專注模式和切換分頁後放開按鍵。驗收時在新聞第二頁親按實體側鍵，對照畫面上的上一頁和下一頁。ADB 注入事件的方向可能與實體鍵不同。
+
+1.17 的 `WebArticleTest` 用合成 HTML 檢查正文、編碼、簡轉繁、巢狀署名、連結與錯誤處理。`TextBrowserTest` 驗證專注、返回頁碼、改讀 RSS、重試和取消。加上 `-e web true` 才會從已同步的已知媒體各取一個網址連線測試。若網站拒絕存取，測試報告會列出結果，請逐站檢查。
+
+「原文」採 HTTPS，最多重新導向四次，單次網路請求上限 25 秒、解壓後 2 MiB、正文 60,000 個 UTF-16 單位。文中最多列出 20 個連結，保留最近五層網頁與頁碼供返回。網頁不寫入資料庫，新聞同步不會預先下載這些網頁。
 
 1.16 的 `AuthorShelfTest.searchAlwaysUsesWholeShelf` 會從「作者」、「釘選」和「最近」各送出一次搜尋，確認查詢範圍都回到全書架第一頁。主程式通過 47 項 JVM 測試，Lint 0 錯誤、36 項警告。S4 上的書架、注音與版面測試共 9 項通過。
 

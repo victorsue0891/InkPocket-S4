@@ -87,7 +87,7 @@ class LauncherViews(private val a: MainActivity, private val root: LinearLayout)
             active = ""
         }
         val target = when (a.screen) {
-            STORY, FILTERS, CATALOG, QUOTAS -> NEWS
+            STORY, ORIGINAL, FILTERS, CATALOG, QUOTAS -> NEWS
             PLAYER, EPISODES, RADIO -> AUDIO
             IMPORT, DETAILS -> BOOKS
             in names -> a.screen

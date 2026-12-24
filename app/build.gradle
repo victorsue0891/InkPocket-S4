@@ -10,8 +10,8 @@ android {
         applicationId 'tw.inkpocket.s4'
         minSdk 26
         targetSdk 34
-        versionCode 18
-        versionName '1.16'
+        versionCode 21
+        versionName '1.19'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {
